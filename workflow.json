@@ -1,0 +1,103 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        0
+      ],
+      "id": "c646800b-72b0-474b-afb2-67f944a811d4"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{from:'8801700000000', message:'What is the price?'}}];"
+      },
+      "name": "Customer Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        0
+      ],
+      "id": "7f587495-a120-4e05-8727-ffa5f8cb89c4"
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $input.first().json.message.toLowerCase();\nlet result = {intent:'human_support', reply:'A team member will help you shortly.', needs_human:true};\nif (/human|person|agent/.test(text)) {}\nelse if (/complain|angry|bad|terrible/.test(text)) result = {intent:'complaint', reply:'I am sorry about your experience. A team member will contact you.', needs_human:true};\nelse if (/book|appointment/.test(text)) result = {intent:'booking', reply:'Sure. What date and time do you prefer? Our team will confirm it.', needs_human:true};\nelse if (/price|cost/.test(text)) result = {intent:'general_enquiry', reply:'Cleaning costs 1500 BDT.', needs_human:false};\nelse if (/open|hour/.test(text)) result = {intent:'general_enquiry', reply:'We are open Saturday to Thursday, 10am to 6pm.', needs_human:false};\nreturn [{json:{stop_reason:'end_turn', content:[{type:'text', text:JSON.stringify(result)}]}}];"
+      },
+      "name": "Simulated Claude",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "666514e1-8bee-46ab-8eda-cea8470b6333"
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nconst original = $('Customer Message').first().json;\nconst result = JSON.parse(res.content[0].text);\nreturn [{json:{...original, ...result}}];"
+      },
+      "name": "Parse Result",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "7ec144f1-5e44-40d0-ab4e-b5575171fa72"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Customer Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Message": {
+      "main": [
+        [
+          {
+            "node": "Simulated Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulated Claude": {
+      "main": [
+        [
+          {
+            "node": "Parse Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a35e2d83-fb9b-4a21-baf8-8bb931eacca8",
+  "meta": {
+    "instanceId": "386d62d027617bcdca1634711f7e13356c988442b3a982db7cb5321fa3603b6c"
+  },
+  "nodeGroups": [],
+  "id": "7Nq9uT6vCvdpQ6bs",
+  "tags": []
+}
