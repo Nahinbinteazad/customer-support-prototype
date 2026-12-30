@@ -24,8 +24,7 @@ Complaint and human-support messages have not been tested.
 - Simple English keywords only, so it can easily misread a message
 
 ## How it was built
-I used an AI assistant to generate the workflow and code.
-I am still learning how it works.
+Built with AI assistance as a learning project to explore basic n8n workflow creation and execution.
 
 ## Run it
 Import `workflow.json` into n8n and click **Execute**.
